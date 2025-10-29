@@ -101,7 +101,8 @@ public class Cache {
         System.out.printf("Cache %d: Invalidating Cache Line: Set %x, Way %x: from %08X(%s) to %08X\n", //
                 idx, s, lruItem.w, (lruItem.tag * set + s) * lineBytes, //
                 lruItem.state == null ? "X" : lruItem.state.name(), (address * set + s) * lineBytes);
-        lruItem.tag = address;
+        lruItem.lruNewTag = address;
+        lruItem.lruWriteBackRequired = true;
         return lruItem;
     }
 
@@ -206,6 +207,10 @@ public class Cache {
         public CacheState state;
         public int tag;
         public final int s, w;
+
+        // 仅用于findItem函数的返回值，标记需要回收的Cache Line
+        public boolean lruWriteBackRequired = false;
+        public int lruNewTag;
 
         public Item(int s, int w) {
             this.s = s;

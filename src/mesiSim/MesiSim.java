@@ -16,7 +16,18 @@ public class MesiSim {
                 System.out.println(op);
                 if (!op.nop) {
                     Cache.Item itm = cache0.findItem(op.address);
-                    if (itm.state == Cache.CacheState.I)
+                    if (itm.lruWriteBackRequired) {
+                        System.out.println("Miss!!!!");
+                        if (itm.state == Cache.CacheState.M) {
+                            int oldAddress = (itm.tag * cache0.set + itm.s) * cache0.lineBytes;
+                            System.out.printf("Cache %d: Write %08x to memory\n", cache0.idx, oldAddress);
+                            // 其余核心必然处于I状态或者tag不匹配，不需要调用onRemoteWrite了
+                            // cache1.onRemoteWrite(oldAddress);
+                        }
+                        itm.tag = itm.lruNewTag;
+                        itm.lruWriteBackRequired = false;
+                        itm.state = Cache.CacheState.I;
+                    } else if (itm.state == Cache.CacheState.I)
                         System.out.println("Miss!!!!");
                     System.out.printf("Set %x, Way %x is assigned to %08X\n", //
                             itm.s, itm.w, (itm.tag * cache0.set + itm.s) * cache0.lineBytes);
@@ -34,7 +45,18 @@ public class MesiSim {
                 System.out.println(op);
                 if (!op.nop) {
                     Cache.Item itm = cache1.findItem(op.address);
-                    if (itm.state == Cache.CacheState.I)
+                    if (itm.lruWriteBackRequired) {
+                        System.out.println("Miss!!!!");
+                        if (itm.state == Cache.CacheState.M) {
+                            int oldAddress = (itm.tag * cache1.set + itm.s) * cache1.lineBytes;
+                            System.out.printf("Cache %d: Write %08x to memory\n", cache1.idx, oldAddress);
+                            // 其余核心必然处于I状态或者tag不匹配，不需要调用onRemoteWrite了
+                            // cache0.onRemoteWrite(oldAddress);
+                        }
+                        itm.tag = itm.lruNewTag;
+                        itm.lruWriteBackRequired = false;
+                        itm.state = Cache.CacheState.I;
+                    } else if (itm.state == Cache.CacheState.I)
                         System.out.println("Miss!!!!");
                     System.out.printf("Set %x, Way %x is assigned to %08X\n", //
                             itm.s, itm.w, (itm.tag * cache1.set + itm.s) * cache1.lineBytes);
