@@ -10,8 +10,9 @@ public class MesiSim {
             Core core1 = new Core(new File("trace1.txt"));
             Cache cache0 = new Cache(0, 8, 8, 64);
             Cache cache1 = new Cache(1, 8, 8, 64);
+            int clk = 0;
             while (!core0.hlt() || !core1.hlt()) {
-                System.out.print("\n========\ntick: core0: ");
+                System.out.printf("\n========\ntick %d: core0: ", clk++);
                 Operation op = core0.tick();
                 System.out.println(op);
                 if (!op.nop) {
@@ -40,7 +41,7 @@ public class MesiSim {
                     }
                     cache0.setUsed(itm.s, itm.w);
                 }
-                System.out.print("\n========\ntick: core1: ");
+                System.out.printf("\n========\ntick %d: core1: ", clk++);
                 op = core1.tick();
                 System.out.println(op);
                 if (!op.nop) {
