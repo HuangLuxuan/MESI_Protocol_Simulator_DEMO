@@ -1,0 +1,55 @@
+package mesiSim;
+
+import java.io.File;
+import java.io.IOException;
+
+public class MesiSim {
+    public static void main(String[] args) {
+        try {
+            Core core0 = new Core(new File("trace0.txt"));
+            Core core1 = new Core(new File("trace1.txt"));
+            Cache cache0 = new Cache(0, 8, 8, 64);
+            Cache cache1 = new Cache(1, 8, 8, 64);
+            while (!core0.hlt() || !core1.hlt()) {
+                System.out.print("\n========\ntick: core0: ");
+                Operation op = core0.tick();
+                System.out.println(op);
+                if (!op.nop) {
+                    Cache.Item itm = cache0.findItem(op.address);
+                    if (itm.state == Cache.CacheState.I)
+                        System.out.println("Miss!!!!");
+                    System.out.printf("Set %x, Way %x is assigned to %08X\n", //
+                            itm.s, itm.w, (itm.tag * cache0.set + itm.s) * cache0.lineBytes);
+                    if (op.nRW) {
+                        cache0.onLocalWrite(op.address);
+                        cache1.onRemoteWrite(op.address);
+                    } else {
+                        cache0.onLocalRead(op.address);
+                        cache1.onRemoteRead(op.address);
+                    }
+                    cache0.setUsed(itm.s, itm.w);
+                }
+                System.out.print("\n========\ntick: core1: ");
+                op = core1.tick();
+                System.out.println(op);
+                if (!op.nop) {
+                    Cache.Item itm = cache1.findItem(op.address);
+                    if (itm.state == Cache.CacheState.I)
+                        System.out.println("Miss!!!!");
+                    System.out.printf("Set %x, Way %x is assigned to %08X\n", //
+                            itm.s, itm.w, (itm.tag * cache1.set + itm.s) * cache1.lineBytes);
+                    if (op.nRW) {
+                        cache1.onLocalWrite(op.address);
+                        cache0.onRemoteWrite(op.address);
+                    } else {
+                        cache1.onLocalRead(op.address);
+                        cache0.onRemoteRead(op.address);
+                    }
+                    cache1.setUsed(itm.s, itm.w);
+                }
+            }
+        } catch (IOException ex) {
+            ex.printStackTrace();
+        }
+    }
+}
