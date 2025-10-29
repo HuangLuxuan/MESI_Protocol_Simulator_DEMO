@@ -112,10 +112,19 @@ public class Cache {
         for (Item itm : items[s]) {
             if (itm.tag != address)
                 continue;
-            if (itm.state != CacheState.I)
-                System.out.printf("Cache %d: Set %x, Way %x (%08X): %s -> I\n", //
-                        idx, s, itm.w, (address * set + s) * lineBytes, itm.state.name());
-            itm.state = CacheState.I;
+            switch (itm.state) {
+                case I:
+                    break;
+                case M:
+                    System.out.printf("Cache %d: Write %08x to memory\n", //
+                            idx, (address * set + s) * lineBytes);
+                case S:
+                case E:
+                    System.out.printf("Cache %d: Set %x, Way %x (%08X): %s -> I\n", //
+                            idx, s, itm.w, (address * set + s) * lineBytes, itm.state.name());
+                    itm.state = CacheState.I;
+                    break;
+            }
         }
     }
 
@@ -131,7 +140,7 @@ public class Cache {
                 case S:
                     break;
                 case M:
-                    System.out.printf("Cache %d: Write %08x Back to memory\n", //
+                    System.out.printf("Cache %d: Write %08x to memory\n", //
                             idx, (address * set + s) * lineBytes);
                 case E:
                     System.out.printf("Cache %d: Set %x, Way %x (%08X): %s -> S\n", //
@@ -174,8 +183,10 @@ public class Cache {
                 continue;
             switch (itm.state) {
                 case I:
+                    System.out.printf("Cache %d: Read %08x from bus\n", //
+                            idx, (address * set + s) * lineBytes);
                 case S:
-                    System.out.printf("Cache %d: Write %08x Back to memory\n", //
+                    System.out.printf("Cache %d: Write %08x to memory\n", //
                             idx, (address * set + s) * lineBytes);
                     System.out.printf("Cache %d: Set %x, Way %x (%08X): %s -> E\n", //
                             idx, s, itm.w, (address * set + s) * lineBytes, itm.state.name());

@@ -21,11 +21,11 @@ public class MesiSim {
                     System.out.printf("Set %x, Way %x is assigned to %08X\n", //
                             itm.s, itm.w, (itm.tag * cache0.set + itm.s) * cache0.lineBytes);
                     if (op.nRW) {
-                        cache0.onLocalWrite(op.address);
                         cache1.onRemoteWrite(op.address);
+                        cache0.onLocalWrite(op.address);
                     } else {
-                        cache0.onLocalRead(op.address);
                         cache1.onRemoteRead(op.address);
+                        cache0.onLocalRead(op.address);
                     }
                     cache0.setUsed(itm.s, itm.w);
                 }
@@ -39,11 +39,11 @@ public class MesiSim {
                     System.out.printf("Set %x, Way %x is assigned to %08X\n", //
                             itm.s, itm.w, (itm.tag * cache1.set + itm.s) * cache1.lineBytes);
                     if (op.nRW) {
-                        cache1.onLocalWrite(op.address);
                         cache0.onRemoteWrite(op.address);
+                        cache1.onLocalWrite(op.address);
                     } else {
-                        cache1.onLocalRead(op.address);
                         cache0.onRemoteRead(op.address);
+                        cache1.onLocalRead(op.address);
                     }
                     cache1.setUsed(itm.s, itm.w);
                 }
